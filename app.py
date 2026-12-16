@@ -51,7 +51,7 @@ with st.sidebar:
         st.divider()
         st.markdown("**Explore the case**")
         st.markdown("1. Read both openings and rebuttals.\n2. Open a reference to check a claim.\n3. Change the judge’s weights.\n4. Stress-test the earnings argument.")
-        st.info("Select Live research to load a US ticker and run Claude.")
+        st.info("Select Live research to load a US ticker and run OpenAI.")
     else:
         packet = st.session_state.get("packet")
         run = st.session_state.get("session_run")
@@ -63,7 +63,7 @@ with st.sidebar:
                 help="Used only in the User-Agent for SEC requests. No SEC API key is required.")
             market = st.checkbox("Include Yahoo Finance",value=True)
             load = st.form_submit_button("Load filings",width="stretch")
-        st.caption("Public data cached for 15 minutes. Loading filings makes no Claude calls.")
+        st.caption("Public data cached for 15 minutes. Loading filings makes no OpenAI calls.")
         if load:
             try:
                 symbol = ticker(symbol)
@@ -83,20 +83,20 @@ with st.sidebar:
             st.divider()
             st.markdown(f"**2  ·  Debate {packet['symbol']}**")
             st.caption(f"{len(packet['evidence'])} source records · {packet['captured'][:16].replace('T',' ')} UTC")
-            key = os.getenv("ANTHROPIC_API_KEY","").strip()
+            key = os.getenv("OPENAI_API_KEY","").strip()
             if not key:
-                key = st.text_input("Anthropic API key",type="password",key="claude_key",
+                key = st.text_input("OpenAI API key",type="password",key="openai_key",
                             help="Use your own key locally. It is excluded from downloads and prompts.")
             else:
-                st.caption("Using ANTHROPIC_API_KEY from the environment.")
+                st.caption("Using OPENAI_API_KEY from the environment.")
             if not run:
                 months = st.selectbox("Investment horizon",[3,6,12,24,36],index=2,format_func=lambda n:f"{n} months")
-                with st.expander("Claude models"):
-                    model = st.text_input("Bull and bear",os.getenv("CLAUDE_MODEL",DEFAULT_MODEL))
-                    judge = st.text_input("Judge",os.getenv("CLAUDE_JUDGE_MODEL",""),
+                with st.expander("OpenAI models"):
+                    model = st.text_input("Bull and bear",os.getenv("OPENAI_MODEL",DEFAULT_MODEL))
+                    judge = st.text_input("Judge",os.getenv("OPENAI_JUDGE_MODEL",""),
                                         placeholder="Same as advocates")
                     st.caption("Use IDs with structured output support. You can choose a different judge.")
-                st.caption("Five paid Claude API calls. Selected public evidence and arguments are sent to Anthropic.")
+                st.caption("Five paid OpenAI API calls. Selected public evidence and arguments are sent to OpenAI.")
                 if st.button(f"Run {packet['symbol']} debate",type="primary",disabled=not key.strip()):
                     try:
                         run = st.session_state.session_run = new_run(packet,months,model.strip(),judge.strip() or None)
@@ -129,7 +129,7 @@ with st.sidebar:
 if not packet:
     st.title("Bull vs Bear")
     st.subheader("Start with a company’s filings")
-    st.write("Enter a US ticker and your SEC contact in the sidebar. You can inspect the financials and read selected disclosures before using Claude.")
+    st.write("Enter a US ticker and your SEC contact in the sidebar. You can inspect the financials and read selected disclosures before using OpenAI.")
     with st.container(border=True):
         st.markdown("**How the debate works**")
         st.write("The bull and bear each receive the same source records. Both openings are complete before the analysts see each other’s work. Each then answers a question, challenges a claim and states what would change their mind.")

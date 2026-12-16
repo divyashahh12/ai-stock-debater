@@ -47,7 +47,7 @@ class Entrypoints(unittest.TestCase):
         st.radio.return_value="Live research"
         st.session_state=Session()
         st.form_submit_button.return_value=True
-        st.text_input.side_effect=["AAPL","Desk valid@domain.test","claude-sonnet-4-6",""]
+        st.text_input.side_effect=["AAPL","Desk valid@domain.test","gpt-4.1",""]
         st.selectbox.return_value=12
         st.checkbox.return_value=False
         st.button.side_effect=lambda label,**kw:label=="Run AAPL debate"
@@ -56,10 +56,10 @@ class Entrypoints(unittest.TestCase):
         def next_turn(p,r,key):
             def send(*_):
                 stage=STAGES[len(r["results"])]
-                return {"content":[{"type":"text","text":json.dumps(example_run["results"][stage])}],
-                        "stop_reason":"end_turn"}
+                return {"output":[{"type":"message","content":[{"type":"output_text","text":json.dumps(example_run["results"][stage])}]}],
+                        "status":"completed"}
             advance(p,r,key,send)
-        with patch.dict(os.environ,{"ANTHROPIC_API_KEY":"test-only-credential"}), \
+        with patch.dict(os.environ,{"OPENAI_API_KEY":"test-only-credential"}), \
                 patch("debate.research.research",return_value=packet) as load, \
                 patch("debate.engine.advance",side_effect=next_turn) as turn:
             self.interface(st)

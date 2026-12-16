@@ -55,12 +55,12 @@ const art=side=>side==='bull'?'<svg viewBox="0 0 180 150" aria-hidden="true"><g 
 
 function summary(){
  document.title=P.symbol+' · Bull vs Bear';
- $('mode').innerHTML='<span class="dot" style="background:'+(P.demo?'#e6be83':'#8be4c4')+'"></span>'+(P.demo?'Written example':J?'Claude debate':'Source review');
+ $('mode').innerHTML='<span class="dot" style="background:'+(P.demo?'#e6be83':'#8be4c4')+'"></span>'+(P.demo?'Written example':J?'OpenAI debate':'Source review');
  let kpis=['Revenue','Operating margin','Net income','Free cash flow'].map(t=>find(t)).filter(Boolean);
  for(const row of list)if(kpis.length<4&&!kpis.includes(row))kpis.push(row);
  const headline='<div class="between intro"><div><div class="title"><h1>'+esc(P.company)+'</h1><span class="ticker">'+esc(P.symbol)+'</span></div><p class="small">'+(P.demo?'Historical case · FY2024':('Snapshot · '+date(P.captured)))+(R?' &nbsp; / &nbsp; '+R.horizon+'-month horizon':'')+' &nbsp; / &nbsp; '+entries.length+' source records</p></div><div class="flex">'+P.filings.map(d=>link(d.url,d.form+' · '+date(d.end),'doclink')).join('')+'</div></div>';
  $('summary').innerHTML=headline+P.notes.map(n=>'<div class="subtle">'+esc(n)+'</div>').join('')+(kpis.length?'<div class="kpis">'+kpis.map(([i,r])=>'<button class="kpi" data-ref="'+i+'"><small>'+esc(r.title)+'</small><strong>'+esc(r.display)+'</strong><span class="small">'+(r.change?change(r.change)+' YoY &nbsp;·&nbsp; ':'')+esc(r.period)+'</span></button>').join('')+'</div>':'');
- $('footer').innerHTML='<p>'+(P.demo?'Historical illustration written from Apple’s FY2024 filing. The dialogue and scores are illustrative. No Claude calls or current prices.':R?'Advocates · '+esc(R.model)+' &nbsp; / &nbsp; Judge · '+esc(R.judge_model)+' &nbsp; / &nbsp; Reported tokens · '+R.usage.reduce((n,t)=>n+t.input+t.output,0).toLocaleString('en-US'):'Source review only. Load the debate from Streamlit.')+'</p><p>Selected SEC disclosures '+(P.prices.length?'and delayed Yahoo Finance data ':'')+'· Check the original filings. Debate scores measure argument quality. For research only. No investment advice.</p>';
+ $('footer').innerHTML='<p>'+(P.demo?'Historical illustration written from Apple’s FY2024 filing. The dialogue and scores are illustrative. No OpenAI calls or current prices.':R?'Advocates · '+esc(R.model)+' &nbsp; / &nbsp; Judge · '+esc(R.judge_model)+' &nbsp; / &nbsp; Reported tokens · '+R.usage.reduce((n,t)=>n+t.input+t.output,0).toLocaleString('en-US'):'Source review only. Load the debate from Streamlit.')+'</p><p>Selected SEC disclosures '+(P.prices.length?'and delayed Yahoo Finance data ':'')+'· Check the original filings. Debate scores measure argument quality. For research only. No investment advice.</p>';
 }
 function card(side){
  const opening=A[side+'_open'], reply=A[side+'_reply'];

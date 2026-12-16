@@ -1,4 +1,4 @@
-"""A manually authored historical example. No simulated Claude responses in live mode."""
+"""A manually authored historical example. No simulated OpenAI responses in live mode."""
 from .finance import metric, derived
 from .research import assemble
 from .engine import RUBRIC, STAGES, new_run, totals, validate, build_turn
@@ -67,7 +67,7 @@ def example():
         audit=p("Neither side has a market price in this example. The filing supports a debate about earnings quality, but cannot establish whether the stock was cheap or expensive.","F5","F15"),
         watch=p("Compare Services gross margin, product sales and consolidated operating margin in the next report. If Services keep growing while operating margin slips, the bull will need a different explanation.","T1","F9","F13"))
     for k in STAGES:
-        validate(result[k],build_turn(k,packet,state)["output_config"]["format"]["schema"],packet["evidence"])
+        validate(result[k],build_turn(k,packet,state)["text"]["format"]["schema"],packet["evidence"])
         state["results"][k] = result[k]
     state["score"] = totals(result["judge"])
     return packet,state

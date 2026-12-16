@@ -1,13 +1,13 @@
 # Bull vs Bear
 
-Choose a US company and inspect its filings. Two Claude analysts make opposing cases, then answer each other. A third Claude role evaluates the arguments. Every substantive point has a link to one or more records in the evidence panel.
+Choose a US company and inspect its filings. Two OpenAI analysts make opposing cases, then answer each other. A third OpenAI role evaluates the arguments. Every substantive point has a link to one or more records in the evidence panel.
 
 ## Start on Windows
 
 1. Extract the ZIP to a folder. You can open **Apple_Debate.html** immediately in a browser. This is a written historical example with interactive controls. It works offline.
 2. For live research, install [Python](https://www.python.org/downloads/) if needed. Python 3.11 or 3.12 is recommended. Double-click **Start_BullBear.cmd**. The first launch creates a private Python environment under `%LOCALAPPDATA%\BullBear\python-env`, installs the dependencies from PyPI and starts Streamlit on the loopback interface. Keep the terminal open. Press Ctrl+C to stop.
 3. Choose **Live research**. Enter a ticker such as MSFT, NVDA or BRK.B and your real name or organisation followed by a contact email. For example, replace both parts of `Your Name you@your-domain.com`. The SEC receives this identity in the User-Agent header. Select **Load filings**. You can inspect the evidence at this point without a model key.
-4. To run the debate, enter an [Anthropic API key](https://platform.claude.com/) in the password field. Set a horizon and click **Run** for the selected ticker. This sends five billable requests to Anthropic. [Check API prices](https://platform.claude.com/docs/en/about-claude/pricing) for your selected models. The key is never needed for the example.
+4. To run the debate, enter an [OpenAI API key](https://platform.openai.com/api-keys) in the password field. Set a horizon and click **Run** for the selected ticker. This sends five billable requests to OpenAI. [Check API prices](https://openai.com/api/pricing/) for your selected models. The key is never needed for the example. API billing is separate from a ChatGPT subscription; signing into ChatGPT does not authorize these API calls.
 5. Download the HTML report for interactive use or the JSON for the complete evidence, exact numerical inputs, transcript, scores and reported token usage. Save before reloading the tab, resetting a debate or loading a different snapshot.
 
 The local app is intended for a single user. Do not expose a server containing an API key publicly. Do not include secrets in a shared folder or chat.
@@ -41,18 +41,18 @@ The terminal runner writes timestamped HTML and JSON files under `reports/`. It 
 | --- | --- |
 | `python -m debate` | Rebuild the offline Apple example |
 | `python -m debate MSFT --no-market` | Inspect SEC filings alone |
-| `python -m debate MSFT` | Include optional Yahoo data without calling Claude |
+| `python -m debate MSFT` | Include optional Yahoo data without calling OpenAI |
 | `python -m debate MSFT --debate --months 12` | Run five paid calls and save after each turn |
 | `python -m debate --help` | See flags and output options |
 
 | Environment variable | Use |
 | --- | --- |
 | SEC_USER_AGENT | Real name or organisation and contact email for live SEC access |
-| ANTHROPIC_API_KEY | Private Claude API key, only for a paid debate |
-| CLAUDE_MODEL | Optional advocate model ID. Defaults to claude-haiku-4-5-20251001 |
-| CLAUDE_JUDGE_MODEL | Optional judge model ID, for example claude-sonnet-4-6. Defaults to the advocate model |
+| OPENAI_API_KEY | Private OpenAI API key, only for a paid debate |
+| OPENAI_MODEL | Optional advocate model ID. Defaults to gpt-4.1-mini |
+| OPENAI_JUDGE_MODEL | Optional judge model ID, for example gpt-4.1. Defaults to the advocate model |
 
-Use models enabled on your account that support [structured output](https://platform.claude.com/docs/en/build-with-claude/structured-outputs). Both advocates see identical public evidence. The judge may be set to a different Claude model. All roles use the [Messages API](https://platform.claude.com/docs/en/api/messages) over HTTPS. A separate key for each role is unnecessary.
+Use models enabled on your account that support [structured output](https://developers.openai.com/api/docs/guides/structured-outputs). Both advocates see identical public evidence. The judge may be set to a different OpenAI model. All roles use the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) over HTTPS with response storage disabled for these requests. A separate key for each role is unnecessary.
 
 ## How to read the result
 
@@ -90,7 +90,7 @@ Every cited point must reference at least one known filing record. A number chec
 | SEC access denied | Check the contact format and wait before retrying. Avoid running several copies. |
 | No supported reports | Choose a US 10-K or 10-Q filer. Check the SEC website for foreign forms. |
 | Market history unavailable | Continue with SEC evidence, or load again after the cache expires. |
-| Claude rejects a key or model | Check API credits, key access and structured output support. Reset the debate to change model IDs. |
+| OpenAI rejects a key or model | Check API credits, key access and structured output support. Reset the debate to change model IDs. |
 | A turn fails validation or times out | Use Resume in the same Streamlit tab. Only the missing and later turns are requested. Failed calls may still be billable. Terminal mode preserves partial files but does not resume from disk. |
 | HTML appears blank in a preview | Save the file, open it in a JavaScript-enabled browser and use the report tabs. |
 

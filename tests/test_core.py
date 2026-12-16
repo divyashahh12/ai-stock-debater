@@ -168,10 +168,10 @@ class Sources(unittest.TestCase):
 class Debate(unittest.TestCase):
     def setUp(self):
         self.packet,self.written=example()
-        self.run=new_run(self.packet,judge_model="claude-sonnet-4-6")
+        self.run=new_run(self.packet,judge_model="gpt-4.1")
 
     def response(self,k):
-        return {"stop_reason":"end_turn","content":[{"type":"text","text":json.dumps(self.written["results"][k])}],
+        return {"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":json.dumps(self.written["results"][k])}]}],
                 "usage":{"input_tokens":55,"output_tokens":33}}
 
     def test_full_sequence_isolated_context(self):
@@ -183,11 +183,12 @@ class Debate(unittest.TestCase):
         for _ in range(6):
             advance(self.packet,self.run,"not-a-real-secret",send=provider)
         self.assertEqual(len(requests),5)
-        self.assertEqual(requests[0]["messages"],requests[1]["messages"])
-        self.assertEqual(requests[2]["messages"],requests[3]["messages"])
-        self.assertNotIn("bull_reply",requests[3]["messages"][0]["content"])
-        self.assertIn("bull_reply",requests[4]["messages"][0]["content"])
-        self.assertEqual(requests[4]["model"],"claude-sonnet-4-6")
+        self.assertTrue(all(not r["store"] and r["text"]["format"]["strict"] for r in requests))
+        self.assertEqual(requests[0]["input"],requests[1]["input"])
+        self.assertEqual(requests[2]["input"],requests[3]["input"])
+        self.assertNotIn("bull_reply",requests[3]["input"][0]["content"])
+        self.assertIn("bull_reply",requests[4]["input"][0]["content"])
+        self.assertEqual(requests[4]["model"],"gpt-4.1")
         self.assertEqual(self.run["score"],{"winner":"bull","bull":88.5,"bear":85.0})
         self.assertEqual(len(self.run["usage"]),5)
         self.assertNotIn("not-a-real-secret",render(self.packet,self.run))
@@ -195,7 +196,9 @@ class Debate(unittest.TestCase):
     def test_interrupted_run_and_resume(self):
         advance(self.packet,self.run,"",send=lambda *_:self.response("bull_open"))
         with self.assertRaises(DebateError):
-            advance(self.packet,self.run,"",send=lambda *_:{"stop_reason":"max_tokens"})
+            advance(self.packet,self.run,"",send=lambda *_:{"status":"incomplete"})
+        with self.assertRaisesRegex(DebateError,"declined"):
+            advance(self.packet,self.run,"",send=lambda *_:{"status":"completed","output":[{"type":"message","content":[{"type":"refusal","refusal":"test"}]}]})
         self.assertEqual(list(self.run["results"]),["bull_open"])
         advance(self.packet,self.run,"",send=lambda *_:self.response("bear_open"))
         self.assertIn("bear_open",self.run["results"])
@@ -228,10 +231,11 @@ class Debate(unittest.TestCase):
 
     @patch("debate.engine.urlopen")
     def test_http_request_and_safe_errors(self,opener):
-        opener.return_value.__enter__.return_value=BytesIO(b'{"stop_reason":"end_turn"}')
-        self.assertEqual(api_call({"test":1},"private-key")["stop_reason"],"end_turn")
+        opener.return_value.__enter__.return_value=BytesIO(b'{"status":"completed"}')
+        self.assertEqual(api_call({"test":1},"private-key")["status"],"completed")
         request=opener.call_args.args[0]
-        self.assertEqual(request.get_header("X-api-key"),"private-key")
+        self.assertEqual(request.get_header("Authorization"),"Bearer private-key")
+        self.assertEqual(request.full_url,"https://api.openai.com/v1/responses")
         self.assertNotIn(b"private-key",request.data)
         opener.side_effect=HTTPError("url",401,"private-key",{},None)
         with self.assertRaises(DebateError) as ctx:
